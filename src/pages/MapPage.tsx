@@ -10,9 +10,9 @@ import {
 } from 'react-leaflet'
 import L from 'leaflet'
 import FilterBar from '../components/FilterBar'
-import { listings } from '../data/listings'
 import { applyFilters, emptyFilters, type Filters } from '../filters'
 import { haversineKm } from '../geo'
+import { useListings } from '../useListings'
 
 /** 北京市中心 */
 const BEIJING_CENTER: [number, number] = [39.92, 116.42]
@@ -67,9 +67,13 @@ export default function MapPage() {
   const [circleCenter, setCircleCenter] = useState<CircleCenter | null>(null)
   /** 圈选半径(公里) */
   const [radiusKm, setRadiusKm] = useState(RADIUS_DEFAULT)
+  const { listings } = useListings()
 
   /** FilterBar 筛选结果 */
-  const filtered = useMemo(() => applyFilters(listings, filters), [filters])
+  const filtered = useMemo(
+    () => applyFilters(listings, filters),
+    [listings, filters],
+  )
 
   /** 叠加圈选条件后的最终房源 */
   const results = useMemo(() => {

@@ -1,12 +1,11 @@
-import { allDistricts, listings } from '../data/listings'
+import { useMemo } from 'react'
+import { useListings } from '../useListings'
 import {
   PRICE_RANGES,
   collectSubwayLines,
   emptyFilters,
   type Filters,
 } from '../filters'
-
-const SUBWAY_LINES = collectSubwayLines(listings)
 
 interface Props {
   filters: Filters
@@ -23,8 +22,16 @@ const ROOM_OPTIONS = [
 ]
 
 export default function FilterBar({ filters, onChange, showKeyword = true }: Props) {
+  const { listings } = useListings()
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch })
   const dirty = JSON.stringify(filters) !== JSON.stringify(emptyFilters)
+
+  // 区域与地铁线路从当前房源动态汇总,后台新增的房源也会出现在筛选项里
+  const districts = useMemo(
+    () => Array.from(new Set(listings.map((l) => l.district))),
+    [listings],
+  )
+  const subwayLines = useMemo(() => collectSubwayLines(listings), [listings])
 
   return (
     <div className="filterbar">
@@ -46,7 +53,7 @@ export default function FilterBar({ filters, onChange, showKeyword = true }: Pro
             onChange={(e) => set({ district: e.target.value })}
           >
             <option value="">不限</option>
-            {allDistricts.map((d) => (
+            {districts.map((d) => (
               <option key={d} value={d}>
                 {d}
               </option>
@@ -102,7 +109,7 @@ export default function FilterBar({ filters, onChange, showKeyword = true }: Pro
             onChange={(e) => set({ subwayLine: e.target.value })}
           >
             <option value="">不限</option>
-            {SUBWAY_LINES.map((line) => (
+            {subwayLines.map((line) => (
               <option key={line} value={line}>
                 {line}
               </option>

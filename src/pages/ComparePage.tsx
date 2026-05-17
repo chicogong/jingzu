@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { listings } from '../data/listings'
 import type { Listing } from '../types'
 import { useCompare } from '../useCompare'
+import { useListings } from '../useListings'
 
 /** 对比表的一行配置:标题 + 取值函数 */
 interface Row {
@@ -41,6 +41,7 @@ const rows: Row[] = [
 /** 房源对比页:把对比清单里的房源并排成对比表。 */
 export default function ComparePage() {
   const { ids, remove, clear } = useCompare()
+  const { listings } = useListings()
 
   // 按对比清单顺序取出房源,过滤掉已失效的 id
   const items = ids

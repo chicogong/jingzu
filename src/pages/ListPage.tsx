@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import FilterBar from '../components/FilterBar'
 import ListingCard from '../components/ListingCard'
-import { listings } from '../data/listings'
 import { landmarks } from '../data/landmarks'
 import { haversineKm } from '../geo'
+import { useListings } from '../useListings'
 import {
   applyFilters,
   emptyFilters,
@@ -36,6 +36,7 @@ export default function ListPage() {
   const [commuteId, setCommuteId] = useState('')
   const [maxCommuteKm, setMaxCommuteKm] = useState(0)
   const fav = useFavorites()
+  const { listings } = useListings()
 
   const landmark = landmarks.find((l) => l.id === commuteId)
 
@@ -46,7 +47,7 @@ export default function ListPage() {
       for (const l of listings) map.set(l.id, haversineKm(landmark, l))
     }
     return map
-  }, [landmark])
+  }, [landmark, listings])
 
   const results = useMemo(() => {
     let r = applyFilters(listings, filters)
@@ -56,7 +57,7 @@ export default function ListPage() {
     }
     const effectiveSort: SortKey = !landmark && sort === 'commute' ? 'default' : sort
     return sortListings(r, effectiveSort, commuteKm)
-  }, [filters, sort, onlyFav, fav, landmark, maxCommuteKm, commuteKm])
+  }, [listings, filters, sort, onlyFav, fav, landmark, maxCommuteKm, commuteKm])
 
   const sortOptions = landmark
     ? [...BASE_SORT, { value: 'commute' as SortKey, label: '通勤距离最近' }]

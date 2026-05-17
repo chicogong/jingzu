@@ -10,6 +10,7 @@ import ListPage from './pages/ListPage'
 import MapPage from './pages/MapPage'
 import DetailPage from './pages/DetailPage'
 import ComparePage from './pages/ComparePage'
+import AdminPage from './pages/AdminPage'
 import { MAX_COMPARE, useCompare } from './useCompare'
 
 /** 路由切换时回到页面顶部(各页面间跳转不再保留上一页的滚动位置)。 */
@@ -75,6 +76,9 @@ export default function App() {
               <span className="cmp-nav-badge">{ids.length}</span>
             )}
           </NavLink>
+          <NavLink to="/admin" className="nav-link nav-link-admin">
+            管理后台
+          </NavLink>
         </nav>
       </header>
 
@@ -84,6 +88,7 @@ export default function App() {
           <Route path="/map" element={<MapPage />} />
           <Route path="/listing/:id" element={<DetailPage />} />
           <Route path="/compare" element={<ComparePage />} />
+          <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </main>
 

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { MapContainer, Marker, TileLayer } from 'react-leaflet'
 import L from 'leaflet'
-import { listings } from '../data/listings'
 import { useFavorites } from '../useFavorites'
+import { useListings } from '../useListings'
 import type { Listing } from '../types'
 
 const dot = L.divIcon({
@@ -88,6 +88,7 @@ export default function DetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const fav = useFavorites()
+  const { listings } = useListings()
   const listing = listings.find((l) => l.id === id)
 
   // 当前展示的大图索引
@@ -134,7 +135,7 @@ export default function DetailPage() {
           Math.abs(b.price - listing.price),
       )
     return [...sameDistrict, ...rest].slice(0, 3)
-  }, [listing])
+  }, [listing, listings])
 
   if (!listing) {
     return (
