@@ -642,3 +642,90 @@ a {
     align-items: flex-start;
   }
 }
+
+/* ---------- 画圈找房 ---------- */
+.circle-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 14px 2px 0;
+}
+
+.circle-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-dark);
+  background: var(--card);
+  border: 1px solid var(--brand);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.circle-toggle:hover {
+  background: rgba(31, 122, 90, 0.08);
+}
+
+.circle-toggle.active {
+  color: #fff;
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.circle-tip {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.circle-controls {
+  display: flex;
+  align-items: center;
+}
+
+.circle-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.circle-slider input[type='range'] {
+  width: 160px;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.circle-radius-value {
+  font-weight: 700;
+  color: var(--brand);
+  min-width: 52px;
+}
+
+.circle-clear {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.circle-clear:hover {
+  color: var(--brand-dark);
+  border-color: var(--brand);
+}
+
+/* 画圈模式下地图光标提示为十字准星 */
+.map-wrap.circle-picking .leaflet-container {
+  cursor: crosshair;
+}
