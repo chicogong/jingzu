@@ -1,5 +1,12 @@
-import { allDistricts } from '../data/listings'
-import { PRICE_RANGES, emptyFilters, type Filters } from '../filters'
+import { allDistricts, listings } from '../data/listings'
+import {
+  PRICE_RANGES,
+  collectSubwayLines,
+  emptyFilters,
+  type Filters,
+} from '../filters'
+
+const SUBWAY_LINES = collectSubwayLines(listings)
 
 interface Props {
   filters: Filters
@@ -83,6 +90,21 @@ export default function FilterBar({ filters, onChange, showKeyword = true }: Pro
             {ROOM_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="filter-group">
+          <span>地铁</span>
+          <select
+            value={filters.subwayLine}
+            onChange={(e) => set({ subwayLine: e.target.value })}
+          >
+            <option value="">不限</option>
+            {SUBWAY_LINES.map((line) => (
+              <option key={line} value={line}>
+                {line}
               </option>
             ))}
           </select>
