@@ -24,10 +24,11 @@ npm run preview  # 本地预览构建产物
 
 ## 部署上线
 
-仓库已配置 GitHub Actions 工作流(`.github/workflows/deploy.yml`),推送到 `main` 即自动构建并部署到 GitHub Pages。首次使用前:
+仓库已配置 GitHub Actions 工作流(`.github/workflows/deploy.yml`),可构建并部署到 GitHub Pages。当前为**手动触发**(在 Actions 页点 Run workflow),上线步骤:
 
 1. 在仓库 **Settings → Pages**,把 **Source** 设为 **GitHub Actions**;
-2. 私有仓库使用 Pages 需 GitHub 付费版;免费版可先把仓库设为公开,或改用 Vercel / Netlify。
+2. 私有仓库使用 Pages 需 GitHub 付费版;免费版可先把仓库设为公开,或改用 Vercel / Netlify;
+3. 想要「推送即部署」,把工作流里注释掉的 `push` 触发加回来。
 
 部署后访问地址:`https://chicogong.github.io/jingzu/`。应用使用 HashRouter,纯静态托管即可,无需服务端路由配置。
 

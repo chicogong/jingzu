@@ -1,11 +1,14 @@
 name: Deploy to GitHub Pages
 
-# 推送到 main 时自动构建并部署到 GitHub Pages。
-# 首次使用前需在仓库 Settings → Pages 把 Source 设为 "GitHub Actions"。
+# 构建并部署到 GitHub Pages。
+# 当前为手动触发(在 Actions 页点 "Run workflow"),避免 Pages 未启用时
+# 每次推送都产生失败记录。
+# 上线步骤:① 仓库 Settings → Pages 把 Source 设为 "GitHub Actions";
+# ② 想要推送即部署,可把下方注释掉的 push 触发加回来。
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+  # push:
+  #   branches: [main]
 
 permissions:
   contents: read
