@@ -1,9 +1,25 @@
-import { NavLink, Route, Routes, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import {
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom'
 import ListPage from './pages/ListPage'
 import MapPage from './pages/MapPage'
 import DetailPage from './pages/DetailPage'
 import ComparePage from './pages/ComparePage'
 import { MAX_COMPARE, useCompare } from './useCompare'
+
+/** 路由切换时回到页面顶部(各页面间跳转不再保留上一页的滚动位置)。 */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
 
 /** 底部浮动对比栏:对比清单非空时显示。 */
 function CompareBar() {
@@ -39,6 +55,7 @@ export default function App() {
 
   return (
     <div className={ids.length > 0 ? 'app has-cmp-bar' : 'app'}>
+      <ScrollToTop />
       <header className="topbar">
         <NavLink to="/" className="brand">
           <span className="brand-logo">🏠</span>

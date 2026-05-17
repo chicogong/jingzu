@@ -95,9 +95,8 @@ export default function DetailPage() {
   // 复制联系方式的反馈状态
   const [copied, setCopied] = useState(false)
 
-  // 切换房源(如点击相似房源)时回到页面顶部并重置画廊
+  // 切换房源(如点击相似房源)时重置画廊到首图;回顶由全局 ScrollToTop 处理
   useEffect(() => {
-    window.scrollTo(0, 0)
     setActiveImage(0)
   }, [id])
 
