@@ -945,6 +945,11 @@ a {
   font-weight: 600;
 }
 
+/* 浮动对比栏存在时,为页面底部留出空间,避免遮挡页脚 */
+.has-cmp-bar {
+  padding-bottom: 88px;
+}
+
 /* 底部浮动对比栏 */
 .cmp-bar {
   position: fixed;
@@ -1029,12 +1034,58 @@ a {
 }
 
 .dp-gallery-main {
+  position: relative;
   width: 100%;
   aspect-ratio: 8 / 5;
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--line);
   box-shadow: var(--shadow);
+}
+
+/* 画廊左右切换按钮 */
+.dp-gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.42);
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.dp-gallery-nav:hover {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.dp-gallery-nav.prev {
+  left: 10px;
+}
+
+.dp-gallery-nav.next {
+  right: 10px;
+}
+
+/* 画廊图片计数 */
+.dp-gallery-counter {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .dp-gallery-main img {

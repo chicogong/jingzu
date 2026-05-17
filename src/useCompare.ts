@@ -18,10 +18,6 @@ function read(): string[] {
 export function useCompare() {
   const [ids, setIds] = useState<string[]>(read)
 
-  useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(ids))
-  }, [ids])
-
   // 监听其它组件实例的变更,保持多个 hook 调用方同步
   useEffect(() => {
     const sync = () => setIds(read())

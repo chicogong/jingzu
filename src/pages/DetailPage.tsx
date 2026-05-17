@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { MapContainer, Marker, TileLayer } from 'react-leaflet'
 import L from 'leaflet'
@@ -95,6 +95,12 @@ export default function DetailPage() {
   // 复制联系方式的反馈状态
   const [copied, setCopied] = useState(false)
 
+  // 切换房源(如点击相似房源)时回到页面顶部并重置画廊
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    setActiveImage(0)
+  }, [id])
+
   // 图集:cover 加 4 张 picsum 派生图
   const gallery = useMemo(() => {
     if (!listing) return []
@@ -175,6 +181,27 @@ export default function DetailPage() {
       <div className="dp-gallery">
         <div className="dp-gallery-main">
           <img src={gallery[activeImage]} alt={listing.title} />
+          <button
+            type="button"
+            className="dp-gallery-nav prev"
+            aria-label="上一张"
+            onClick={() =>
+              setActiveImage((i) => (i - 1 + gallery.length) % gallery.length)
+            }
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            className="dp-gallery-nav next"
+            aria-label="下一张"
+            onClick={() => setActiveImage((i) => (i + 1) % gallery.length)}
+          >
+            ›
+          </button>
+          <span className="dp-gallery-counter">
+            {activeImage + 1} / {gallery.length}
+          </span>
         </div>
         <div className="dp-thumbs">
           {gallery.map((src, index) => (

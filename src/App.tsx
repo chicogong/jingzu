@@ -38,7 +38,7 @@ export default function App() {
   const { ids } = useCompare()
 
   return (
-    <div className="app">
+    <div className={ids.length > 0 ? 'app has-cmp-bar' : 'app'}>
       <header className="topbar">
         <NavLink to="/" className="brand">
           <span className="brand-logo">🏠</span>
