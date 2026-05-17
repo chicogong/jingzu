@@ -22,6 +22,15 @@ npm run build    # 构建生产版本到 dist/
 npm run preview  # 本地预览构建产物
 ```
 
+## 部署上线
+
+仓库已配置 GitHub Actions 工作流(`.github/workflows/deploy.yml`),推送到 `main` 即自动构建并部署到 GitHub Pages。首次使用前:
+
+1. 在仓库 **Settings → Pages**,把 **Source** 设为 **GitHub Actions**;
+2. 私有仓库使用 Pages 需 GitHub 付费版;免费版可先把仓库设为公开,或改用 Vercel / Netlify。
+
+部署后访问地址:`https://chicogong.github.io/jingzu/`。应用使用 HashRouter,纯静态托管即可,无需服务端路由配置。
+
 ## 目录结构
 
 ```
