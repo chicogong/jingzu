@@ -729,3 +729,294 @@ a {
 .map-wrap.circle-picking .leaflet-container {
   cursor: crosshair;
 }
+
+/* ============ 房源对比功能 ============ */
+
+/* 顶栏导航数量角标 */
+.nav-link {
+  position: relative;
+}
+
+.cmp-nav-badge {
+  display: inline-block;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.nav-link.active .cmp-nav-badge {
+  background: #fff;
+  color: var(--brand);
+}
+
+/* 卡片上的「加入对比」按钮 */
+.cmp-card-btn {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--brand-dark);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.cmp-card-btn:hover:not(:disabled) {
+  background: #fff;
+}
+
+.cmp-card-btn.on {
+  background: var(--brand);
+  color: #fff;
+}
+
+.cmp-card-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 对比页 */
+.cmp-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.cmp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.cmp-head-count {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.cmp-clear-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cmp-clear-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.cmp-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cmp-table th,
+.cmp-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.cmp-table tr:last-child th,
+.cmp-table tr:last-child td {
+  border-bottom: none;
+}
+
+.cmp-row-label {
+  width: 110px;
+  background: var(--bg);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cmp-col-head {
+  min-width: 200px;
+  background: var(--bg);
+}
+
+.cmp-col-media {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.cmp-col-media img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+.cmp-remove-btn {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cmp-remove-btn:hover {
+  background: rgba(224, 36, 94, 0.92);
+}
+
+.cmp-col-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.cmp-col-title:hover {
+  color: var(--brand);
+}
+
+.cmp-cell {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.cmp-cell-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 对比页空状态 */
+.cmp-empty {
+  margin-top: 20px;
+  padding: 48px 24px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.cmp-empty-emoji {
+  font-size: 40px;
+  margin: 0 0 8px;
+}
+
+.cmp-empty-sub {
+  font-size: 13px;
+}
+
+.cmp-empty-link {
+  margin: 0 2px;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* 底部浮动对比栏 */
+.cmp-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--brand-dark);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.cmp-bar-info {
+  font-size: 14px;
+}
+
+.cmp-bar-info strong {
+  font-size: 16px;
+}
+
+.cmp-bar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.cmp-bar-clear,
+.cmp-bar-go {
+  padding: 7px 16px;
+  border: none;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cmp-bar-clear {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.cmp-bar-clear:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.cmp-bar-go {
+  background: var(--accent);
+  color: #fff;
+}
+
+.cmp-bar-go:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.cmp-bar-go:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .cmp-bar {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cmp-head {
+    flex-wrap: wrap;
+  }
+}

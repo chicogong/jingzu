@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { Listing } from '../types'
 import { estimateCommuteMinutes } from '../geo'
+import { useCompare } from '../useCompare'
 
 interface Props {
   listing: Listing
@@ -19,6 +20,12 @@ export default function ListingCard({
   commuteKm,
   commuteTo,
 }: Props) {
+  // 对比清单:卡片内部自管,不改 props 接口
+  const { has, toggle, isFull } = useCompare()
+  const inCompare = has(listing.id)
+  // 清单已满且当前房源不在清单时,禁用「加入对比」
+  const compareDisabled = isFull && !inCompare
+
   return (
     <Link to={`/listing/${listing.id}`} className="card">
       <div className="card-media">
@@ -36,6 +43,19 @@ export default function ListingCard({
           }}
         >
           {favorite ? '♥' : '♡'}
+        </button>
+        <button
+          type="button"
+          className={`cmp-card-btn ${inCompare ? 'on' : ''}`}
+          aria-label={inCompare ? '从对比中移除' : '加入对比'}
+          disabled={compareDisabled}
+          title={compareDisabled ? '对比清单已满(最多 3 套)' : undefined}
+          onClick={(e) => {
+            e.preventDefault()
+            toggle(listing.id)
+          }}
+        >
+          {inCompare ? '✓ 已加入对比' : '＋ 加入对比'}
         </button>
       </div>
       <div className="card-body">
