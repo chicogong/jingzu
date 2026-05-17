@@ -642,3 +642,223 @@ a {
     align-items: flex-start;
   }
 }
+
+/* ===== 房源详情页增强 ===== */
+
+/* 图片画廊 */
+.dp-gallery {
+  margin-bottom: 18px;
+}
+
+.dp-gallery-main {
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--line);
+  box-shadow: var(--shadow);
+}
+
+.dp-gallery-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dp-thumbs {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.dp-thumb {
+  flex: 0 0 88px;
+  height: 64px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  background: var(--line);
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+  opacity: 0.7;
+}
+
+.dp-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dp-thumb:hover {
+  opacity: 1;
+}
+
+.dp-thumb.on {
+  border-color: var(--brand);
+  opacity: 1;
+}
+
+/* 周边配套 */
+.dp-amenities {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 20px;
+}
+
+.dp-amenity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 9px;
+}
+
+.dp-amenity-icon {
+  font-size: 20px;
+  flex: 0 0 auto;
+}
+
+.dp-amenity-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dp-amenity-cat {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.dp-amenity-name {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-amenity-min {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* 联系方式复制按钮 */
+.dp-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dp-copy-btn {
+  flex: 0 0 auto;
+  border: 1px solid var(--brand);
+  background: var(--card);
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dp-copy-btn:hover {
+  background: var(--brand);
+  color: #fff;
+}
+
+.dp-copy-btn.done {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+
+/* 相似房源 */
+.dp-similar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.dp-similar-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dp-similar-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.dp-similar-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--line);
+}
+
+.dp-similar-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dp-similar-body {
+  padding: 10px 12px 12px;
+}
+
+.dp-similar-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dp-similar-meta {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin: 6px 0 0;
+}
+
+.dp-similar-price {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 6px 0 0;
+}
+
+.dp-similar-price strong {
+  font-size: 16px;
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .dp-amenities {
+    grid-template-columns: 1fr;
+  }
+  .dp-similar {
+    grid-template-columns: 1fr;
+  }
+}

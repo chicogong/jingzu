@@ -1,8 +1,10 @@
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { MapContainer, Marker, TileLayer } from 'react-leaflet'
 import L from 'leaflet'
 import { listings } from '../data/listings'
 import { useFavorites } from '../useFavorites'
+import type { Listing } from '../types'
 
 const dot = L.divIcon({
   className: '',
@@ -11,11 +13,123 @@ const dot = L.divIcon({
   iconAnchor: [11, 11],
 })
 
+/** 由字符串确定性派生一个非负整数(简单哈希),用于稳定生成 mock 数据 */
+function hashString(input: string): number {
+  let hash = 0
+  for (let i = 0; i < input.length; i += 1) {
+    hash = (hash << 5) - hash + input.charCodeAt(i)
+    hash |= 0 // 转回 32 位整数
+  }
+  return Math.abs(hash)
+}
+
+/** 周边配套设施一项 */
+interface Amenity {
+  icon: string
+  category: string
+  name: string
+  minutes: number
+}
+
+/** 基于房源字段确定性生成周边配套(同一房源结果恒定) */
+function buildAmenities(listing: Listing): Amenity[] {
+  const seed = hashString(listing.id)
+  /** 在 [min, max] 区间内由 salt 派生稳定的分钟数 */
+  const pick = (salt: number, min: number, max: number): number =>
+    min + (hashString(listing.id + ':' + salt) % (max - min + 1))
+
+  const supermarkets = ['物美超市', '永辉超市', '京客隆', '盒马鲜生']
+  const hospitals = ['社区卫生服务中心', '人民医院', '中医医院', '妇幼保健院']
+  const parks = ['街心公园', '滨河公园', '城市绿地', '体育公园']
+  const schools = ['中心小学', '实验中学', '第二小学', '外国语学校']
+  const banks = ['工商银行', '建设银行', '中国银行', '招商银行']
+
+  return [
+    {
+      icon: '🚇',
+      category: '地铁',
+      name: listing.subway,
+      minutes: listing.subwayMinutes,
+    },
+    {
+      icon: '🛒',
+      category: '超市',
+      name: supermarkets[seed % supermarkets.length],
+      minutes: pick(1, 3, 12),
+    },
+    {
+      icon: '🏥',
+      category: '医院',
+      name: hospitals[seed % hospitals.length],
+      minutes: pick(2, 8, 20),
+    },
+    {
+      icon: '🌳',
+      category: '公园',
+      name: parks[seed % parks.length],
+      minutes: pick(3, 5, 15),
+    },
+    {
+      icon: '🏫',
+      category: '学校',
+      name: schools[seed % schools.length],
+      minutes: pick(4, 6, 18),
+    },
+    {
+      icon: '🏦',
+      category: '银行',
+      name: banks[seed % banks.length],
+      minutes: pick(5, 4, 14),
+    },
+  ]
+}
+
 export default function DetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const fav = useFavorites()
   const listing = listings.find((l) => l.id === id)
+
+  // 当前展示的大图索引
+  const [activeImage, setActiveImage] = useState(0)
+  // 复制联系方式的反馈状态
+  const [copied, setCopied] = useState(false)
+
+  // 图集:cover 加 4 张 picsum 派生图
+  const gallery = useMemo(() => {
+    if (!listing) return []
+    return [
+      listing.cover,
+      `https://picsum.photos/seed/${listing.id}-1/800/520`,
+      `https://picsum.photos/seed/${listing.id}-2/800/520`,
+      `https://picsum.photos/seed/${listing.id}-3/800/520`,
+      `https://picsum.photos/seed/${listing.id}-4/800/520`,
+    ]
+  }, [listing])
+
+  // 周边配套
+  const amenities = useMemo(
+    () => (listing ? buildAmenities(listing) : []),
+    [listing],
+  )
+
+  // 相似房源:优先同区,不足 3 套用价格最接近的补足
+  const similar = useMemo<Listing[]>(() => {
+    if (!listing) return []
+    const others = listings.filter((l) => l.id !== listing.id)
+    const sameDistrict = others.filter((l) => l.district === listing.district)
+    if (sameDistrict.length >= 3) {
+      return sameDistrict.slice(0, 3)
+    }
+    const rest = others
+      .filter((l) => l.district !== listing.district)
+      .sort(
+        (a, b) =>
+          Math.abs(a.price - listing.price) -
+          Math.abs(b.price - listing.price),
+      )
+    return [...sameDistrict, ...rest].slice(0, 3)
+  }, [listing])
 
   if (!listing) {
     return (
@@ -38,14 +152,43 @@ export default function DetailPage() {
     ['最近地铁', `${listing.subway}(步行 ${listing.subwayMinutes} 分钟)`],
   ]
 
+  // 复制联系方式
+  const handleCopy = () => {
+    navigator.clipboard
+      .writeText(listing.contact)
+      .then(() => {
+        setCopied(true)
+        window.setTimeout(() => setCopied(false), 2000)
+      })
+      .catch(() => {
+        // 复制失败时静默处理,不打断浏览
+      })
+  }
+
   return (
     <div className="page detail-page">
       <button className="back-btn" onClick={() => navigate(-1)}>
         ← 返回
       </button>
 
-      <div className="detail-hero">
-        <img src={listing.cover} alt={listing.title} />
+      {/* 图片画廊:大图 + 缩略图条 */}
+      <div className="dp-gallery">
+        <div className="dp-gallery-main">
+          <img src={gallery[activeImage]} alt={listing.title} />
+        </div>
+        <div className="dp-thumbs">
+          {gallery.map((src, index) => (
+            <button
+              key={src}
+              type="button"
+              className={`dp-thumb ${index === activeImage ? 'on' : ''}`}
+              onClick={() => setActiveImage(index)}
+              aria-label={`查看第 ${index + 1} 张图片`}
+            >
+              <img src={src} alt={`${listing.title} 图${index + 1}`} />
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="detail-head">
@@ -88,6 +231,23 @@ export default function DetailPage() {
         <p className="detail-desc">{listing.description}</p>
       </section>
 
+      {/* 周边配套 */}
+      <section className="detail-section">
+        <h2>周边配套</h2>
+        <ul className="dp-amenities">
+          {amenities.map((item) => (
+            <li className="dp-amenity" key={item.category}>
+              <span className="dp-amenity-icon">{item.icon}</span>
+              <span className="dp-amenity-body">
+                <span className="dp-amenity-cat">{item.category}</span>
+                <span className="dp-amenity-name">{item.name}</span>
+              </span>
+              <span className="dp-amenity-min">步行 {item.minutes} 分钟</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="detail-section">
         <h2>位置</h2>
         <div className="detail-map">
@@ -108,11 +268,49 @@ export default function DetailPage() {
 
       <section className="detail-section">
         <h2>联系方式</h2>
-        <p className="detail-contact">📞 {listing.contact}</p>
+        <div className="dp-contact-row">
+          <p className="detail-contact">📞 {listing.contact}</p>
+          <button
+            type="button"
+            className={`dp-copy-btn ${copied ? 'done' : ''}`}
+            onClick={handleCopy}
+          >
+            {copied ? '✓ 已复制' : '复制'}
+          </button>
+        </div>
         <p className="detail-note">
           发布于 {listing.publishedAt} · 房源信息为模拟数据,请勿拨打
         </p>
       </section>
+
+      {/* 相似房源推荐 */}
+      {similar.length > 0 && (
+        <section className="detail-section">
+          <h2>相似房源</h2>
+          <div className="dp-similar">
+            {similar.map((item) => (
+              <Link
+                key={item.id}
+                to={`/listing/${item.id}`}
+                className="dp-similar-card"
+              >
+                <div className="dp-similar-media">
+                  <img src={item.cover} alt={item.title} />
+                </div>
+                <div className="dp-similar-body">
+                  <p className="dp-similar-title">{item.title}</p>
+                  <p className="dp-similar-meta">
+                    {item.district} · {item.area} · {item.layout}
+                  </p>
+                  <p className="dp-similar-price">
+                    <strong>{item.price.toLocaleString()}</strong> 元/月
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
