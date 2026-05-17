@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useListings } from '../useListings'
+import { parseImportText, useListings } from '../useListings'
 import ListingForm from '../components/ListingForm'
 import type { Listing } from '../types'
 
@@ -10,6 +10,7 @@ export default function AdminPage() {
     addListing,
     updateListing,
     removeListing,
+    replaceAll,
     resetListings,
     customized,
   } = useListings()
@@ -20,6 +21,56 @@ export default function AdminPage() {
   const [pendingDelete, setPendingDelete] = useState<string | null>(null)
   // 重置操作是否等待二次确认
   const [pendingReset, setPendingReset] = useState(false)
+  // 导入结果提示
+  const [importMsg, setImportMsg] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  /** 房源概览统计 */
+  const stats = useMemo(() => {
+    const total = listings.length
+    const whole = listings.filter((l) => l.rentType === '整租').length
+    const sum = listings.reduce((acc, l) => acc + l.price, 0)
+    return {
+      total,
+      whole,
+      share: total - whole,
+      avg: total ? Math.round(sum / total) : 0,
+    }
+  }, [listings])
+
+  /** 导出当前全部房源为 JSON 文件 */
+  function handleExport() {
+    const blob = new Blob([JSON.stringify(listings, null, 2)], {
+      type: 'application/json',
+    })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `jingzu-listings-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  /** 读取选中的 JSON 文件并导入(覆盖现有房源) */
+  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = '' // 允许重复选择同一文件
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      try {
+        const items = parseImportText(String(reader.result))
+        replaceAll(items)
+        setImportMsg(`✓ 已导入 ${items.length} 套房源(已覆盖原数据)`)
+      } catch (err) {
+        setImportMsg(
+          '✗ 导入失败:' + (err instanceof Error ? err.message : '未知错误'),
+        )
+      }
+    }
+    reader.onerror = () => setImportMsg('✗ 文件读取失败')
+    reader.readAsText(file)
+  }
 
   if (editing) {
     return (
@@ -46,7 +97,6 @@ export default function AdminPage() {
         <div>
           <h1 className="adm-title">房源管理后台</h1>
           <p className="adm-sub">
-            共 {listings.length} 套 ·{' '}
             {customized ? '已保存为自定义数据' : '当前为内置示例数据'}
           </p>
         </div>
@@ -60,6 +110,7 @@ export default function AdminPage() {
                   onClick={() => {
                     resetListings()
                     setPendingReset(false)
+                    setImportMsg('')
                   }}
                 >
                   确认重置
@@ -79,14 +130,59 @@ export default function AdminPage() {
                 重置为示例数据
               </button>
             ))}
+          <button className="adm-btn-plain" onClick={handleExport}>
+            导出 JSON
+          </button>
           <button
-            className="adm-btn-primary"
-            onClick={() => setEditing('new')}
+            className="adm-btn-plain"
+            onClick={() => fileRef.current?.click()}
           >
+            导入 JSON
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={handleFile}
+          />
+          <button className="adm-btn-primary" onClick={() => setEditing('new')}>
             ＋ 新增房源
           </button>
         </div>
       </div>
+
+      <div className="adm-stats">
+        <div className="adm-stat">
+          <span className="adm-stat-num">{stats.total}</span>
+          <span className="adm-stat-label">总套数</span>
+        </div>
+        <div className="adm-stat">
+          <span className="adm-stat-num">{stats.avg.toLocaleString()}</span>
+          <span className="adm-stat-label">均价(元/月)</span>
+        </div>
+        <div className="adm-stat">
+          <span className="adm-stat-num">{stats.whole}</span>
+          <span className="adm-stat-label">整租</span>
+        </div>
+        <div className="adm-stat">
+          <span className="adm-stat-num">{stats.share}</span>
+          <span className="adm-stat-label">合租</span>
+        </div>
+      </div>
+
+      {importMsg && (
+        <p
+          className={`adm-import-msg ${
+            importMsg.startsWith('✓') ? 'ok' : 'err'
+          }`}
+        >
+          {importMsg}
+        </p>
+      )}
+      <p className="adm-tip">
+        导入会覆盖当前全部房源,建议先「导出 JSON」备份。
+      </p>
 
       <div className="adm-table-wrap">
         <table className="adm-table">

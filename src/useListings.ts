@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { Listing } from './types'
+import type { District, Listing } from './types'
 import { listings as seedListings } from './data/listings'
+import { DISTRICTS, DISTRICT_CENTER } from './data/districts'
 
 const KEY = 'jingzu.listings'
 const CHANGE_EVENT = 'jingzu.listings-change'
@@ -30,6 +31,68 @@ function persist(next: Listing[]) {
 function makeId(): string {
   return (
     'bj-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+  )
+}
+
+function asStr(v: unknown, fallback = ''): string {
+  return typeof v === 'string' ? v : fallback
+}
+
+function asNum(v: unknown, fallback: number): number {
+  if (typeof v === 'number' && Number.isFinite(v)) return v
+  const n = Number(v)
+  return Number.isFinite(n) ? n : fallback
+}
+
+/** 把任意对象规整为合法的 Listing,缺失字段用默认值补齐 */
+function normalize(raw: Record<string, unknown>): Listing {
+  const district = (DISTRICTS as string[]).includes(asStr(raw.district))
+    ? (raw.district as District)
+    : '朝阳'
+  const center = DISTRICT_CENTER[district]
+  const tags = Array.isArray(raw.tags)
+    ? raw.tags.filter((t): t is string => typeof t === 'string')
+    : []
+  return {
+    id: asStr(raw.id) || makeId(),
+    title: asStr(raw.title, '未命名房源'),
+    district,
+    area: asStr(raw.area),
+    price: asNum(raw.price, 0),
+    layout: asStr(raw.layout),
+    rooms: asNum(raw.rooms, 1),
+    size: asNum(raw.size, 0),
+    rentType: raw.rentType === '合租' ? '合租' : '整租',
+    subway: asStr(raw.subway),
+    subwayMinutes: asNum(raw.subwayMinutes, 0),
+    floor: asStr(raw.floor),
+    orientation: asStr(raw.orientation),
+    tags,
+    lat: asNum(raw.lat, center.lat),
+    lng: asNum(raw.lng, center.lng),
+    cover: asStr(raw.cover) || `https://picsum.photos/seed/${makeId()}/640/420`,
+    description: asStr(raw.description),
+    contact: asStr(raw.contact),
+    publishedAt: asStr(raw.publishedAt) || new Date().toISOString().slice(0, 10),
+  }
+}
+
+/**
+ * 解析导入的 JSON 文本为房源数组。
+ * 顶层须为数组;每个元素会被规整,缺失字段自动补默认值。
+ * 解析失败时抛出带中文说明的 Error。
+ */
+export function parseImportText(text: string): Listing[] {
+  let data: unknown
+  try {
+    data = JSON.parse(text)
+  } catch {
+    throw new Error('文件不是合法的 JSON')
+  }
+  if (!Array.isArray(data)) throw new Error('JSON 顶层应为房源数组')
+  if (data.length === 0) throw new Error('房源数组为空')
+  return data.map((item) =>
+    normalize((item ?? {}) as Record<string, unknown>),
   )
 }
 
@@ -73,6 +136,11 @@ export function useListings() {
     persist(load().filter((l) => l.id !== id))
   }, [])
 
+  /** 用整组房源覆盖现有数据(用于导入) */
+  const replaceAll = useCallback((items: Listing[]) => {
+    persist(items)
+  }, [])
+
   /** 清除自定义数据,恢复为内置示例数据 */
   const resetListings = useCallback(() => {
     localStorage.removeItem(KEY)
@@ -87,6 +155,7 @@ export function useListings() {
     addListing,
     updateListing,
     removeListing,
+    replaceAll,
     resetListings,
     customized,
   }
